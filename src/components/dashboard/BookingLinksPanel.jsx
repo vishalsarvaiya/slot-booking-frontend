@@ -1,14 +1,11 @@
 import { useState } from 'react';
-import { generateBookingLink } from '../../api/bookingLinks.js';
-import { Alert } from '../ui/Alert.jsx';
-import { Button } from '../ui/Button.jsx';
-import {
-  CheckIcon,
-  CopyIcon,
-  ExternalLinkIcon,
-  LinkIcon,
-} from '../Icons.jsx';
-import styles from './BookingLinksPanel.module.css';
+import { useMutation } from '@tanstack/react-query';
+import { Check, Copy, ExternalLink, Link, LoaderCircle } from 'lucide-react';
+import { generateBookingLink } from '@/api/bookingLinks.js';
+import { Alert } from '@/components/ui/alert.jsx';
+import { Button } from '@/components/ui/button.jsx';
+import { Card } from '@/components/ui/card.jsx';
+import { Input } from '@/components/ui/input.jsx';
 
 function toShareUrl(path) {
   return new URL(path, window.location.origin).toString();
@@ -16,29 +13,26 @@ function toShareUrl(path) {
 
 export function BookingLinksPanel() {
   const [links, setLinks] = useState([]);
-  const [generating, setGenerating] = useState(false);
-  const [error, setError] = useState('');
   const [copyError, setCopyError] = useState('');
   const [copiedId, setCopiedId] = useState('');
+  const generateMutation = useMutation({ mutationFn: generateBookingLink });
+  const generating = generateMutation.isPending;
+  const generateError = generateMutation.isError
+    ? generateMutation.error?.message || 'We could not generate a link. Please try again.'
+    : '';
 
-  async function handleGenerate() {
+  function handleGenerate() {
     if (generating) {
       return;
     }
 
-    setGenerating(true);
-    setError('');
     setCopyError('');
-
-    try {
-      const { bookingLink } = await generateBookingLink();
-      setLinks((current) => [bookingLink, ...current]);
-      setCopiedId('');
-    } catch (requestError) {
-      setError(requestError?.message || 'We could not generate a link. Please try again.');
-    } finally {
-      setGenerating(false);
-    }
+    generateMutation.mutate(undefined, {
+      onSuccess: ({ bookingLink }) => {
+        setLinks((current) => [bookingLink, ...current]);
+        setCopiedId('');
+      },
+    });
   }
 
   async function handleCopy(link) {
@@ -57,77 +51,88 @@ export function BookingLinksPanel() {
   }
 
   return (
-    <section className={`card ${styles.panel}`} aria-labelledby="booking-links-heading">
-      <header className={styles.head}>
+    <Card
+      className="bg-[linear-gradient(160deg,#fffcf7_0%,#fbf6ee_100%)] p-6"
+      aria-labelledby="booking-links-heading"
+    >
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <p className={`eyebrow eyebrow--pine ${styles.kicker}`}>Share</p>
-          <h2 id="booking-links-heading" className={styles.title}>
+          <p className="eyebrow mb-[0.45rem] text-pine">Share</p>
+          <h2 id="booking-links-heading" className="text-[1.42rem]">
             Booking links
           </h2>
         </div>
         {links.length > 0 ? (
           <span
-            className={styles.count}
+            className="grid h-8 min-w-8 shrink-0 place-items-center rounded-full bg-clay-soft px-2 text-[0.78rem] font-extrabold tabular-nums text-clay-dark"
             aria-label={`${links.length} generated ${links.length === 1 ? 'link' : 'links'}`}
           >
             {links.length}
           </span>
         ) : null}
-      </header>
+      </div>
 
-      <p className={styles.lead}>
+      <p className="mt-[0.55rem] text-[0.86rem] leading-[1.62] text-slate">
         Create a shareable page for your open hours, then send it to anyone you would like to meet
         with.
       </p>
 
-      {error ? (
-        <Alert variant="error" className={styles.feedback}>
-          {error}
+      {generateError ? (
+        <Alert variant="error" className="mt-[0.9rem]">
+          {generateError}
         </Alert>
       ) : null}
 
       {links.length > 0 ? (
-        <ul className={styles.linkList}>
+        <ul className="scroll-thin mt-4 flex max-h-[20rem] flex-col gap-[0.65rem] overflow-y-auto pr-0.5">
           {links.map((link, index) => {
             const copied = copiedId === link.id;
 
             return (
-              <li key={link.id} className={styles.linkItem}>
-                <div className={styles.linkMeta}>
-                  <span className={styles.linkLabel}>
+              <li
+                key={link.id}
+                className="animate-fade-up rounded-2xl border border-line bg-[#fffdf9] p-3"
+              >
+                <div className="mb-[0.45rem] flex items-center justify-between gap-3">
+                  <span className="text-[0.67rem] font-extrabold uppercase leading-[1.2] tracking-[0.09em] text-clay-dark">
                     {index === 0 ? 'Newest link' : 'Booking link'}
                   </span>
-                  <span className={styles.linkHint}>30-min slots</span>
+                  <span className="text-[0.69rem] font-semibold text-slate">30-min slots</span>
                 </div>
-                <div className={styles.linkControl}>
-                  <input
-                    className={styles.linkInput}
+                <div className="flex flex-col gap-[0.55rem]">
+                  <Input
                     value={toShareUrl(link.path)}
                     readOnly
                     aria-label="Shareable booking link"
                     onFocus={(event) => event.target.select()}
+                    className="h-[38px] rounded-[10px] border-line bg-paper px-[0.7rem] py-0 text-[0.78rem] font-semibold text-ink-soft focus-visible:border-pine focus-visible:bg-white focus-visible:ring-[3px]"
                   />
-                  <div className={styles.linkActions}>
+                  <div className="grid grid-cols-2 gap-[0.45rem] [&>*]:w-full">
                     <Button
                       type="button"
                       size="sm"
-                      variant={copied ? 'secondary' : 'primary'}
+                      variant={copied ? 'secondary' : 'default'}
                       onClick={() => handleCopy(link)}
                       aria-label={copied ? 'Booking link copied' : 'Copy booking link'}
                     >
-                      {copied ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
+                      {copied ? (
+                        <Check className="size-[15px]" aria-hidden="true" />
+                      ) : (
+                        <Copy className="size-[15px]" aria-hidden="true" />
+                      )}
                       {copied ? 'Copied' : 'Copy'}
                     </Button>
-                    <a
-                      className="btn btn--ghost btn--sm"
-                      href={link.path}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Open booking page in a new tab"
-                    >
-                      Open
-                      <ExternalLinkIcon size={15} />
-                    </a>
+                    <Button asChild variant="outline" size="sm">
+                      <a
+                        href={link.path}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Open booking page in a new tab"
+                      >
+                        Open
+                        <ExternalLink className="size-[15px]" aria-hidden="true" />
+                      </a>
+                    </Button>
                   </div>
                 </div>
               </li>
@@ -137,25 +142,28 @@ export function BookingLinksPanel() {
       ) : null}
 
       {copyError ? (
-        <Alert variant="error" className={styles.feedback}>
+        <Alert variant="error" className="mt-[0.9rem]">
           {copyError}
         </Alert>
       ) : null}
 
       <Button
         type="button"
-        variant={links.length > 0 ? 'secondary' : 'primary'}
+        variant={links.length > 0 ? 'secondary' : 'default'}
         size="lg"
-        block
-        loading={generating}
+        className="mt-4 w-full"
+        disabled={generating}
+        aria-busy={generating || undefined}
         onClick={handleGenerate}
-        className={styles.generateButton}
       >
+        {generating ? (
+          <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+        ) : null}
         {generating ? 'Generating…' : links.length > 0 ? 'Generate another link' : 'Generate link'}
-        {!generating ? <LinkIcon size={17} /> : null}
+        {!generating ? <Link className="size-[17px]" aria-hidden="true" /> : null}
       </Button>
 
-      <p className={styles.footnote}>
+      <p className="mt-[0.8rem] text-center text-[0.74rem] leading-[1.55] text-slate">
         Each link tracks its own bookings, so a slot booked through one link stays open on the
         others.
       </p>
@@ -163,6 +171,6 @@ export function BookingLinksPanel() {
       <p className="sr-only" aria-live="polite">
         {copiedId ? 'Booking link copied to clipboard.' : ''}
       </p>
-    </section>
+    </Card>
   );
 }

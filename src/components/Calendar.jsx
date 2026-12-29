@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ChevronLeftIcon, ChevronRightIcon } from './Icons.jsx';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import {
   WEEKDAY_LABELS,
   addMonths,
@@ -10,8 +11,7 @@ import {
   parseDateKey,
   toDateKey,
   toMonthValue,
-} from '../utils/date.js';
-import styles from './Calendar.module.css';
+} from '@/utils/date.js';
 
 function buildCells(year, month) {
   const firstWeekday = new Date(year, month, 1).getDay();
@@ -86,43 +86,49 @@ export function Calendar({
   }
 
   return (
-    <div className={styles.calendar} role="group" aria-label="Choose a date">
-      <div className={styles.header}>
+    <div className="flex w-full flex-col gap-[0.95rem]" role="group" aria-label="Choose a date">
+      <div className="flex items-center justify-between gap-2">
         <button
           type="button"
-          className={styles.navButton}
+          className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-full border border-line bg-surface p-0 text-ink-soft transition-colors enabled:hover:border-pine enabled:hover:bg-pine-tint enabled:hover:text-pine disabled:cursor-not-allowed disabled:opacity-35"
           onClick={() => moveMonth(-1)}
           disabled={disabled || !canGoPrev}
           aria-label="Previous month"
         >
-          <ChevronLeftIcon size={18} />
+          <ChevronLeft className="size-[18px]" aria-hidden="true" />
         </button>
-        <span className={styles.monthLabel} aria-live="polite">
+        <span
+          className="font-display text-[1.28rem] font-semibold leading-[1.2] tracking-[-0.02em] text-ink"
+          aria-live="polite"
+        >
           {formatMonthYear(visible.year, visible.month)}
         </span>
         <button
           type="button"
-          className={styles.navButton}
+          className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-full border border-line bg-surface p-0 text-ink-soft transition-colors enabled:hover:border-pine enabled:hover:bg-pine-tint enabled:hover:text-pine disabled:cursor-not-allowed disabled:opacity-35"
           onClick={() => moveMonth(1)}
           disabled={disabled || !canGoNext}
           aria-label="Next month"
         >
-          <ChevronRightIcon size={18} />
+          <ChevronRight className="size-[18px]" aria-hidden="true" />
         </button>
       </div>
 
-      <div className={styles.weekdays} aria-hidden="true">
+      <div className="grid grid-cols-7 gap-1" aria-hidden="true">
         {WEEKDAY_LABELS.map((label) => (
-          <span key={label} className={styles.weekday}>
+          <span
+            key={label}
+            className="pb-0.5 text-center text-[0.67rem] font-extrabold uppercase leading-[1.2] tracking-[0.08em] text-slate"
+          >
             {label}
           </span>
         ))}
       </div>
 
-      <div className={styles.grid}>
+      <div className="grid grid-cols-7 gap-1">
         {cells.map((day, index) => {
           if (day === null) {
-            return <span key={`blank-${index}`} className={styles.blank} aria-hidden="true" />;
+            return <span key={`blank-${index}`} className="aspect-square" aria-hidden="true" />;
           }
 
           const dateKey = toDateKey(visible.year, visible.month, day);
@@ -132,16 +138,26 @@ export function Calendar({
           const isSelectable =
             dateKey >= minSelectableDate && (!availableSet || availableSet.has(dateKey));
 
-          const dayClasses = [styles.day];
-          if (isToday) dayClasses.push(styles.dayToday);
-          if (isAvailable) dayClasses.push(styles.dayAvailable);
-          if (isSelected) dayClasses.push(styles.daySelected);
+          const dayClasses = cn(
+            'relative inline-flex size-full min-h-10 items-center justify-center rounded-[14px] border border-transparent bg-transparent p-0 text-[0.92rem] font-semibold leading-none tabular-nums text-ink transition-[color,background-color,border-color,transform,box-shadow] duration-200',
+            'enabled:hover:border-[#cfe1d7] enabled:hover:bg-pine-tint enabled:hover:text-pine enabled:active:scale-95',
+            'disabled:cursor-not-allowed disabled:text-[#aab2ad]',
+            isToday &&
+              !isSelected &&
+              isSelectable &&
+              'border-clay font-extrabold text-clay-dark',
+            isAvailable &&
+              !isSelected &&
+              'bg-pine-soft font-bold text-pine enabled:hover:border-[#b3d1c2] enabled:hover:bg-[#d1e5db]',
+            isSelected &&
+              'border-pine bg-pine font-extrabold text-cream shadow-[0_8px_16px_-10px_rgba(28,75,61,0.75)] enabled:hover:border-pine enabled:hover:bg-pine enabled:hover:text-cream',
+          );
 
           return (
-            <span key={dateKey} className={styles.cell}>
+            <span key={dateKey} className="flex aspect-square min-h-10 items-center justify-center">
               <button
                 type="button"
-                className={dayClasses.join(' ')}
+                className={dayClasses}
                 onClick={() => handleSelect(dateKey)}
                 disabled={disabled || !isSelectable}
                 aria-label={`${formatDateLong(dateKey)}${isAvailable ? ', available' : ''}`}
@@ -149,7 +165,15 @@ export function Calendar({
                 aria-current={isToday ? 'date' : undefined}
               >
                 {day}
-                {isAvailable ? <span className={styles.dot} aria-hidden="true" /> : null}
+                {isAvailable ? (
+                  <span
+                    className={cn(
+                      'absolute bottom-[5px] left-1/2 size-1 -translate-x-1/2 rounded-full',
+                      isSelected ? 'bg-clay-bright' : 'bg-clay',
+                    )}
+                    aria-hidden="true"
+                  />
+                ) : null}
               </button>
             </span>
           );

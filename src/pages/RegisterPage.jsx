@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AuthLayout } from '../layouts/AuthLayout.jsx';
-import { Alert } from '../components/ui/Alert.jsx';
-import { Button } from '../components/ui/Button.jsx';
-import { TextField } from '../components/ui/TextField.jsx';
-import { ArrowRightIcon } from '../components/Icons.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
-import { extractFieldErrors, validateRegistration } from '../utils/validation.js';
-import styles from './AuthForm.module.css';
+import { ArrowRight, LoaderCircle } from 'lucide-react';
+import { Alert } from '@/components/ui/alert.jsx';
+import { Button } from '@/components/ui/button.jsx';
+import { FormField } from '@/components/form-field.jsx';
+import { useRegister } from '@/hooks/useAuth.js';
+import { AuthLayout } from '@/layouts/AuthLayout.jsx';
+import { extractFieldErrors, validateRegistration } from '@/utils/validation.js';
 
 const initialForm = {
   name: '',
@@ -19,11 +18,11 @@ const initialForm = {
 const fields = ['name', 'email', 'password', 'confirmPassword'];
 
 export default function RegisterPage() {
-  const { register } = useAuth();
+  const registerMutation = useRegister();
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const submitting = registerMutation.isPending;
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -51,11 +50,10 @@ export default function RegisterPage() {
       return;
     }
 
-    setSubmitting(true);
     setFormError('');
 
     try {
-      await register({
+      await registerMutation.mutateAsync({
         name: form.name.trim(),
         email: form.email.trim(),
         password: form.password,
@@ -67,32 +65,30 @@ export default function RegisterPage() {
       } else {
         setFormError(error?.message || 'We could not create your account. Please try again.');
       }
-    } finally {
-      setSubmitting(false);
     }
   }
 
   return (
     <AuthLayout>
-      <header className={styles.header}>
-        <p className="eyebrow">Create your account</p>
-        <h1 className={styles.title}>
+      <header className="mb-[1.7rem]">
+        <p className="eyebrow mb-[0.9rem] text-clay-dark">Create your account</p>
+        <h1 className="mb-[0.65rem] text-[clamp(2.05rem,3.2vw,2.65rem)]">
           Make time <em>easy to share.</em>
         </h1>
-        <p className={styles.subtitle}>
+        <p className="max-w-[24rem] text-[0.95rem] leading-[1.68] text-slate">
           Set your availability once, then send a single link. No back-and-forth, no double
           bookings.
         </p>
       </header>
 
       {formError ? (
-        <Alert variant="error" className={styles.alert}>
+        <Alert variant="error" className="mb-[1.1rem]">
           {formError}
         </Alert>
       ) : null}
 
-      <form className={styles.form} onSubmit={handleSubmit} noValidate>
-        <TextField
+      <form className="flex flex-col gap-[1.05rem]" onSubmit={handleSubmit} noValidate>
+        <FormField
           id="register-name"
           name="name"
           type="text"
@@ -106,7 +102,7 @@ export default function RegisterPage() {
           disabled={submitting}
         />
 
-        <TextField
+        <FormField
           id="register-email"
           name="email"
           type="email"
@@ -119,7 +115,7 @@ export default function RegisterPage() {
           disabled={submitting}
         />
 
-        <TextField
+        <FormField
           id="register-password"
           name="password"
           type="password"
@@ -133,7 +129,7 @@ export default function RegisterPage() {
           disabled={submitting}
         />
 
-        <TextField
+        <FormField
           id="register-confirm-password"
           name="confirmPassword"
           type="password"
@@ -149,18 +145,22 @@ export default function RegisterPage() {
         <Button
           type="submit"
           size="lg"
-          block
-          loading={submitting}
-          className={styles.submit}
+          className="mt-1.5 w-full"
+          disabled={submitting}
+          aria-busy={submitting || undefined}
         >
+          {submitting ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
           {submitting ? 'Creating account…' : 'Create account'}
-          {!submitting ? <ArrowRightIcon size={17} /> : null}
+          {!submitting ? <ArrowRight className="size-[17px]" aria-hidden="true" /> : null}
         </Button>
       </form>
 
-      <p className={styles.switch}>
+      <p className="mt-[1.55rem] text-center text-[0.89rem] text-slate">
         Already have an account?
-        <Link to="/login" className="textLink">
+        <Link
+          to="/login"
+          className="ml-1 font-bold text-pine underline decoration-pine/30 underline-offset-[3px] transition-colors hover:text-clay-dark hover:decoration-current"
+        >
           Sign in
         </Link>
       </p>
