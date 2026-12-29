@@ -1,0 +1,173 @@
+.section {
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.9rem;
+}
+
+.title {
+  font-size: clamp(1.55rem, 2.4vw, 1.95rem);
+}
+
+.durationBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.72rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--color-clay-dark);
+  white-space: nowrap;
+  background: var(--color-clay-tint);
+  border: 1px solid #f0d5c9;
+  border-radius: var(--radius-pill);
+}
+
+.lead {
+  max-width: 35rem;
+  margin-top: 0.7rem;
+  font-size: 0.91rem;
+  line-height: 1.65;
+  color: var(--color-muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1.35rem;
+}
+
+.calendarArea {
+  padding: 1.25rem 1.35rem 1.1rem;
+  background: #fffdf9;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+}
+
+.dateCallout {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-top: 0.9rem;
+  margin-top: 0.95rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-muted);
+  border-top: 1px dashed var(--color-line);
+}
+
+.dateCalloutActive {
+  color: var(--color-pine);
+}
+
+.dateCalloutIcon {
+  display: grid;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  place-items: center;
+}
+
+.dateCalloutActive .dateCalloutIcon {
+  color: var(--color-pine);
+  background: var(--color-pine-soft);
+  border-color: transparent;
+}
+
+.calendarError {
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-danger);
+}
+
+.timeSection {
+  margin-top: 1.35rem;
+}
+
+.timeHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.timeTitle {
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.selectedDate {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-pine);
+}
+
+.noDate {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.timeRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.65rem;
+}
+
+.timeDash {
+  height: 48px;
+  margin-top: 1.48rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 48px;
+  color: var(--color-muted);
+}
+
+.feedback {
+  margin-top: 1rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+}
+
+.saveButton {
+  flex: 1 1 12rem;
+}
+
+@media (max-width: 480px) {
+  .calendarArea {
+    padding: 1.05rem 0.85rem 0.95rem;
+  }
+
+  .timeRow {
+    gap: 0.45rem;
+  }
+}
